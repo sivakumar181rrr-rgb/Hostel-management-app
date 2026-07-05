@@ -1,0 +1,572 @@
+ <!DOCTYPE html>
+<html lang="ta">
+<head>
+    <meta charset="UTF-8">
+    <title> HOSTEL MANAGEMENT app | Elite</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Firebase core SDK and services -->
+    <script src="https://www.gstatic.com/firebasejs/9.1.3/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.1.3/firebase-database-compat.js"></script>
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    
+    <style>
+        :root { 
+            --main-blue: #6366f1; 
+            --accent-orange: #f59e0b; 
+            --success-green: #10b981; 
+            --error-red: #ef4444; 
+            --dark-bg: #0f172a;
+            --glass: rgba(255, 255, 255, 0.95);
+        }
+
+        body { 
+            font-family: 'Poppins', sans-serif; 
+            margin: 0; padding: 0; 
+            background: #f1f5f9; 
+            color: #1e293b; 
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        #loginPage { 
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: var(--dark-bg); 
+            display: flex; align-items: center; justify-content: center; 
+            z-index: 2000;
+        }
+        .login-box {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 40px 25px;
+            border-radius: 40px;
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            width: 85%; max-width: 340px; text-align: center;
+        }
+
+        #pinModal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 3000; justify-content: center; align-items: center; backdrop-filter: blur(10px); }
+        .pin-card { background: white; padding: 35px 25px; border-radius: 35px; width: 85%; max-width: 320px; text-align: center; box-shadow: 0 25px 50px rgba(0,0,0,0.5); }
+        
+        .header { 
+            background: var(--glass); backdrop-filter: blur(15px);
+            padding: 18px; position: sticky; top: 0; z-index: 1000; 
+            display: flex; justify-content: center; align-items: center;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+        .main-title { font-weight: 800; font-size: 15px; letter-spacing: 1px; color: var(--dark-bg); }
+
+        .stats-container { display: flex; gap: 12px; margin: 25px 0; overflow-x: auto; padding: 5px; scrollbar-width: none; }
+        .stat-card { 
+            background: white; min-width: 100px; flex: 1; padding: 20px 10px; border-radius: 28px; 
+            text-align: center; box-shadow: 0 10px 20px -5px rgba(0,0,0,0.05);
+            border: 1px solid white; transition: 0.3s;
+        }
+        .stat-num { font-size: 24px; font-weight: 800; color: var(--main-blue); display: block; }
+        .stat-label { font-size: 10px; font-weight: 700; color: #94a3b8; text-transform: uppercase; }
+
+        .home-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px; }
+        .menu-box { 
+            background: white; padding: 30px 15px; text-align: center; border-radius: 30px; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03); transition: 0.3s;
+            border: 1px solid #f8fafc; font-weight: 700; color: #334155;
+        }
+        .menu-box:active { transform: scale(0.92); }
+        .menu-icon { font-size: 30px; margin-bottom: 10px; display: block; }
+
+        .container { padding: 20px; display: none; max-width: 500px; margin: auto; animation: slideUp 0.5s ease; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .card { background: white; padding: 25px; border-radius: 35px; margin-bottom: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.04); }
+        .notice-container { background: var(--main-blue); color: white; padding: 12px 20px; border-radius: 50px; margin-bottom: 25px; font-weight: 600; font-size: 13px; }
+
+        input, select, textarea { 
+            width: 100%; padding: 16px; margin: 10px 0; border-radius: 20px; 
+            border: 1.5px solid #f1f5f9; background: #f8fafc; font-family: inherit; font-size: 14px; outline: none; box-sizing: border-box;
+        }
+
+        button { 
+            border: none; padding: 16px; border-radius: 20px; font-weight: 800; cursor: pointer; 
+            width: 100%; background: var(--main-blue); color: white; transition: 0.3s;
+        }
+        .back-btn { background: #1e293b; color: #fff; width: auto; padding: 10px 22px; border-radius: 15px; font-size: 12px; margin-bottom: 20px; }
+        
+        table { width: 100%; border-collapse: separate; border-spacing: 0 10px; }
+        td { padding: 18px; background: #fff; font-size: 13px; border-bottom: 1px solid #f1f5f9; }
+        td:first-child { border-radius: 20px 0 0 20px; font-weight: 700; border-left: 4px solid var(--main-blue); }
+        td:last-child { border-radius: 0 20px 20px 0; text-align: right; }
+        
+        .status-pill { padding: 5px 12px; border-radius: 50px; font-size: 10px; font-weight: 800; }
+        .pill-absent { background: #fee2e2; color: #ef4444; }
+        .pill-present { background: #dcfce7; color: #10b981; }
+
+        /* SCANNER STYLE WITH SQUARE */
+        .warden-ui { display: none; }
+        #reader { 
+            width: 100% !important; 
+            border-radius: 30px; 
+            overflow: hidden; 
+            margin-top: 15px; 
+            border: 4px solid #f1f5f9; 
+            position: relative;
+        }
+        #reader__scan_region { background: #000 !important; }
+        /* Custom square frame highlight */
+        #reader__dashboard_section_csr button { background: var(--main-blue) !important; color: white !important; border-radius: 10px; }
+        
+        .del-btn-icon { background: none; color: #ef4444; border: none; font-size: 18px; padding: 5px; width: auto; box-shadow: none; }
+    </style>
+</head>
+<body>
+
+    <div id="pinModal">
+        <div class="pin-card">
+            <h3 id="pinTitle">Security PIN</h3>
+            <input type="password" id="pinInput" inputmode="numeric" maxlength="4" placeholder="••••" style="text-align:center; font-size:32px; letter-spacing:15px">
+            <button onclick="processLogin()">Access Dashboard</button>
+            <button onclick="document.getElementById('pinModal').style.display='none'" style="background:none; color:#94a3b8; box-shadow:none; margin-top:10px">Go Back</button>
+        </div>
+    </div>
+
+    <div id="loginPage">
+        <div class="login-box">
+            <h2 style="color:white; font-size:32px; font-weight:800; margin-bottom:10px; background: linear-gradient(to right, #818cf8, #c084fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">HOSTEL MANAGEMENT</h2>
+            <p style="color:#64748b; font-size:13px; margin-bottom:35px">Elite Hostel Management</p>
+            <button onclick="showPinModal('warden')" style="background:var(--main-blue)">Warden Portal</button>
+            <button onclick="showPinModal('student')" style="margin-top:15px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.1);">Student Login</button>
+        </div>
+    </div>
+    
+    <div class="header">
+        <button id="notifBtn" onclick="alert(latestNotif)" style="position:absolute; right:15px; background:none; border:none; font-size:20px; display:none">🔔<span id="notifCount" style="position:absolute; top:0; right:0; background:red; color:white; font-size:9px; padding:2px 5px; border-radius:50%">0</span></button>
+        <div class="main-title"> HOSTEL MANAGEMENT APP</div>
+    </div>
+
+    <div id="homePage" class="container">
+        <div class="notice-container"><marquee id="noticeMarquee">Welcome to RVCE Hostel!</marquee></div>
+        
+        <div class="stats-container">
+            <div class="stat-card"><span class="stat-num" id="totalCount">0</span><span class="stat-label">Total</span></div>
+            <div class="stat-card"><span class="stat-num" id="presentCount" style="color:var(--success-green)">0</span><span class="stat-label">Present</span></div>
+            <div class="stat-card"><span class="stat-num" id="absentCount" style="color:var(--error-red)">0</span><span class="stat-label">Absent</span></div>
+        </div>
+
+        <div class="home-grid">
+            <div class="menu-box" onclick="showPage('menuPage')"><span class="menu-icon">🍱</span>Food Menu</div>
+            <div class="menu-box" onclick="showPage('attendancePage')"><span class="menu-icon">📝</span>Attendance</div>
+            <div class="menu-box" onclick="showPage('feePage')"><span class="menu-icon">💰</span>Fee Status</div>
+            <div class="menu-box" onclick="showPage('leavePage')"><span class="menu-icon">🏃</span>Out-Pass</div>
+            <div class="menu-box" onclick="showPage('complaintPage')"><span class="menu-icon">📥</span>Complaints</div>
+            <div class="menu-box" onclick="showPage('settingsPage')"><span class="menu-icon">⚙️</span>Settings</div>
+        </div>
+        
+        <button onclick="location.reload()" style="background:#fff; color:var(--error-red); margin-top:35px; border: 1px solid #fee2e2; box-shadow:none">Logout from Device</button>
+    </div>
+
+    <div id="attendancePage" class="container">
+        <button class="back-btn" onclick="showPage('homePage')">← Back</button>
+        <div class="card warden-ui">
+            <h3>Warden Controls</h3>
+            <button onclick="exportAttendance()" style="background:var(--success-green); margin-bottom:10px">📊 Get Excel Report</button>
+            <button onclick="startScanner()" style="background:var(--accent-orange)">Scan Student QR</button>
+            <div id="reader"></div>
+            <hr style="margin:20px 0; border:0; border-top:1px solid #f1f5f9">
+            <input id="stuName" placeholder="New Student Name">
+            <input id="roomNo" placeholder="Room Number">
+            <button onclick="addStudent()">Add to Database</button>
+            <button onclick="resetAllAbsent()" style="background:none; color:#94a3b8; margin-top:10px; box-shadow:none">Reset Daily Attendance</button>
+        </div>
+        <div class="card">
+            <input type="text" id="searchAtt" placeholder="🔍 Search database..." onkeyup="filterTable('attList', 'searchAtt')">
+            <table style="width:100%"><tbody id="attList"></tbody></table>
+        </div>
+    </div>
+
+    <div id="menuPage" class="container">
+        <button class="back-btn" onclick="showPage('homePage')">← Back</button>
+        <div class="card">
+            <h3>🍱 Weekly Menu</h3>
+            <div style="display:flex; gap:10px; overflow-x:auto; padding-bottom:15px; scrollbar-width:none">
+                <button class="day-btn" onclick="loadDayMenu('Monday', this)">Mon</button>
+                <button class="day-btn" onclick="loadDayMenu('Tuesday', this)">Tue</button>
+                <button class="day-btn" onclick="loadDayMenu('Wednesday', this)">Wed</button>
+                <button class="day-btn" onclick="loadDayMenu('Thursday', this)">Thu</button>
+                <button class="day-btn" onclick="loadDayMenu('Friday', this)">Fri</button>
+            </div>
+            <h4 id="displayDayTitle" style="color:var(--main-blue)">Monday</h4>
+            <table style="width:100%"><tbody id="menuTableBody"></tbody></table>
+            <div class="warden-ui" style="margin-top:25px">
+                <textarea id="menuInput" rows="3" placeholder="Time:Item (New line)"></textarea>
+                <button onclick="updateMenu()">Update Menu</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="feePage" class="container">
+        <button class="back-btn" onclick="showPage('homePage')">← Back</button>
+        <div class="card">
+            <div style="text-align:center; margin-bottom:20px">
+                <span style="font-size:11px; font-weight:700; color:#94a3b8;">Total Pending Collections</span>
+                <div style="font-size:32px; font-weight:800; color:var(--error-red)" id="totalPendingDisplay">₹0</div>
+            </div>
+            <div class="warden-ui">
+                <select id="feeStudentSelect"><option>Select Student</option></select>
+                <input type="number" id="feeAmountInput" placeholder="Amount (₹)">
+                <select id="feeStatusSelect"><option value="Paid ✅">Paid ✅</option><option value="Pending ❌">Pending ❌</option></select>
+                <button onclick="updateFee()">Update Finance</button>
+            </div>
+            <table style="width:100%"><tbody id="feeList"></tbody></table>
+        </div>
+    </div>
+
+    <div id="leavePage" class="container">
+        <button class="back-btn" onclick="showPage('homePage')">← Back</button>
+        <div class="card">
+            <h3>🏃 Out-Pass Request</h3>
+            <select id="outStudentSelect"><option>Select Student</option></select>
+            <input type="text" id="outReason" placeholder="Reason for Out-Pass">
+            <div style="display:flex; gap:10px"><input type="time" id="outTime"><input type="date" id="outDate"></div>
+            <button onclick="submitOutPass()">Send Request</button>
+            <table style="width:100%; margin-top:20px"><tbody id="outPassList"></tbody></table>
+        </div>
+    </div>
+
+    <div id="complaintPage" class="container">
+        <button class="back-btn" onclick="showPage('homePage')">← Back</button>
+        <div class="card">
+            <h3>📥 Lodge Complaint</h3>
+            <select id="compStudentSelect"><option>Select Student</option></select>
+            <textarea id="compIssue" placeholder="Explain your issue clearly..."></textarea>
+            <button style="background:var(--error-red)" onclick="submitComplaint()">Submit Complaint</button>
+            <table style="width:100%; margin-top:20px"><tbody id="complaintList"></tbody></table>
+        </div>
+    </div>
+
+    <div id="settingsPage" class="container">
+        <button class="back-btn" onclick="showPage('homePage')">← Back</button>
+        <div class="card warden-ui">
+            <h3>Digital Notice</h3>
+            <textarea id="noticeInput" placeholder="Update notice board..."></textarea>
+            <button onclick="updateNotice()">Broadcast Notice</button>
+        </div>
+        <div class="card" style="text-align:center">
+            <h3>Dynamic Student ID</h3>
+            <div id="qrTimer">Refreshes in 5s</div>
+            <div id="qrLockStatus" style="font-weight:700; color:var(--accent-orange); margin-bottom:10px; font-size:12px"></div>
+            <select id="qrStudentSelect" onchange="autoLockStudent(this.value)"></select>
+            <div style="margin-top:20px; padding:20px; background:white; display:inline-block; border-radius:30px; border:1px solid #f1f5f9">
+                <div id="qrcode"></div>
+            </div>
+            <button class="warden-ui" onclick="resetLock()" style="background:none; color:red; margin-top:25px; box-shadow:none">Reset Security Lock</button>
+        </div>
+    </div>
+
+    <script>
+        // CONFIG REMAINS SAME
+        const firebaseConfig = {
+            apiKey: "AIzaSyBD_K33OVhwh3YaVnOeGfPZ-AVEhRMLuUA",
+            authDomain: "rvce-hostel-pro.firebaseapp.com",
+            databaseURL: "https://rvce-hostel-pro-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "rvce-hostel-pro",
+            storageBucket: "rvce-hostel-pro.firebasestorage.app",
+            messagingSenderId: "493181145326",
+            appId: "1:493181145326:web:04beabe9b6dde1d8a963ff"
+        };
+        
+        // Initializing Firebase properly inside script
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+        
+        let isAdmin = false;
+        let selectedDay = "Monday";
+        let html5QrCode = null;
+        let currentModeAttempt = '';
+        let latestNotif = "No new updates";
+        let qrInterval = null;
+        let studentDataGlobal = {};
+
+        // SCANNER WITH SQUARE BOX
+        function startScanner() {
+            if (html5QrCode) { html5QrCode.stop().then(() => html5QrCode.clear()); }
+            html5QrCode = new Html5Qrcode("reader");
+            
+            const config = { 
+                fps: 20, 
+                qrbox: { width: 250, height: 250 }, 
+                aspectRatio: 1.0 
+            };
+
+            html5QrCode.start({ facingMode: "environment" }, config, (text) => {
+                const parts = text.split('|');
+                if(parts.length < 2) return;
+                const scannedName = parts[0].trim().toLowerCase(); 
+                const scannedToken = parseInt(parts[1]);
+                
+                if(Date.now() - scannedToken > 30000) { alert("⚠️ QR Expired!"); return; }
+                
+                db.ref('students').once('value', (s) => {
+                    let found = false;
+                    s.forEach((child) => { 
+                        const dbName = child.val().name.trim().toLowerCase();
+                        if(dbName === scannedName) { 
+                            db.ref('students/' + child.key).update({ status: 'Present' }); 
+                            alert("✅ Attendance Marked: " + child.val().name); 
+                            found = true;
+                            html5QrCode.stop().then(() => html5QrCode.clear());
+                        } 
+                    });
+                    if(!found) alert("❌ Student not found!");
+                });
+            }).catch(err => alert("Camera Permission Required!"));
+        }
+
+        function checkAndResetAttendance() {
+            const lastReset = localStorage.getItem('lastResetDate');
+            const today = new Date().toLocaleDateString();
+            if (lastReset !== today) {
+                db.ref('students').once('value', (snapshot) => {
+                    const updates = {};
+                    snapshot.forEach((child) => { updates[child.key + '/status'] = 'Absent'; });
+                    db.ref('students').update(updates).then(() => {
+                        localStorage.setItem('lastResetDate', today);
+                    });
+                });
+            }
+        }
+        checkAndResetAttendance();
+
+        function showPinModal(mode) {
+            currentModeAttempt = mode;
+            document.getElementById('pinTitle').innerText = (mode === 'warden' ? 'Warden Portal' : 'Student Access');
+            document.getElementById('pinInput').value = '';
+            document.getElementById('pinModal').style.display = 'flex';
+        }
+
+        function processLogin() {
+            const input = document.getElementById('pinInput').value;
+            if(currentModeAttempt === 'warden') {
+                if(input === "1234") { isAdmin = true; finalizeLogin(); } 
+                else { alert("Wrong PIN!"); }
+            } else {
+                if(input === "5678") { isAdmin = false; finalizeLogin(); } 
+                else { alert("Wrong PIN!"); }
+            }
+        }
+
+        function finalizeLogin() {
+            applyMode();
+            document.getElementById('pinModal').style.display = 'none';
+            document.getElementById('loginPage').style.display = 'none';
+            showPage('homePage');
+            if(!isAdmin) {
+                document.getElementById('notifBtn').style.display = 'block';
+                startDynamicQR();
+            }
+        }
+
+        function applyMode() { document.querySelectorAll('.warden-ui').forEach(el => el.style.display = isAdmin ? 'block' : 'none'); checkLockState(); }
+
+        function startDynamicQR() {
+            let count = 5;
+            if(qrInterval) clearInterval(qrInterval);
+            qrInterval = setInterval(() => {
+                count--;
+                if(document.getElementById('qrTimer')) document.getElementById('qrTimer').innerText = `Refreshes in ${count}s`;
+                if(count <= 0) {
+                    generateQR(localStorage.getItem('lockedStudent'));
+                    count = 5;
+                }
+            }, 1000);
+        }
+
+        function triggerNotif(msg) {
+            latestNotif = msg;
+            document.getElementById('notifCount').innerText = "1";
+        }
+
+        function exportAttendance() {
+            let csv = "Student Name,Room No,Attendance Status,Fee Status,Pending Amount\n";
+            for (let id in studentDataGlobal) {
+                let s = studentDataGlobal[id];
+                csv += `${s.name},${s.room},${s.status},${s.feeStatus || 'Pending'},${s.feeAmount || 0}\n`;
+            }
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.setAttribute('hidden', '');
+            a.setAttribute('href', url);
+            a.setAttribute('download', `RVCE_Hostel_Report_${new Date().toLocaleDateString()}.csv`);
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+
+        async function showPage(p) { 
+            if (html5QrCode && html5QrCode.getState() === 2) { await html5QrCode.stop().catch(e => {}); }
+            document.querySelectorAll('.container').forEach(c => c.style.display = 'none'); 
+            document.getElementById(p).style.display = 'block'; 
+            if(p==='menuPage') loadDayMenu(selectedDay);
+        }
+
+        function loadDayMenu(day, btn) {
+            selectedDay = day; 
+            document.getElementById('displayDayTitle').innerText = day;
+            if(btn) { 
+                document.querySelectorAll('.day-btn').forEach(b => {
+                    b.style.background = 'white';
+                    b.style.color = '#64748b';
+                }); 
+                btn.style.background = '#6366f1';
+                btn.style.color = 'white';
+            }
+            db.ref('weeklyMenu/' + day).on('value', (s) => {
+                const raw = s.val() || "";
+                const tableBody = document.getElementById('menuTableBody');
+                tableBody.innerHTML = "";
+                if(raw) {
+                    raw.split('\n').forEach(line => { 
+                        if(line.includes(':')) { 
+                            let [t, i] = line.split(':'); 
+                            tableBody.innerHTML += `<tr><td style="font-weight:800; color:var(--main-blue); width:90px">${t}</td><td>${i}</td></tr>`; 
+                        } 
+                    });
+                } else { tableBody.innerHTML = "<tr><td>No menu data</td></tr>"; }
+                if(isAdmin) document.getElementById('menuInput').value = raw;
+            });
+        }
+
+        function updateMenu() { db.ref('weeklyMenu/' + selectedDay).set(document.getElementById('menuInput').value).then(() => alert("✅ Updated")); }
+
+        function addStudent() {
+            const n = document.getElementById('stuName').value, r = document.getElementById('roomNo').value;
+            if(n && r) {
+                db.ref('students').push({ name: n, room: r, status: 'Absent', feeStatus: 'Pending ❌', feeAmount: 0 });
+                document.getElementById('stuName').value = '';
+                document.getElementById('roomNo').value = '';
+                alert("Student Added!");
+            }
+        }
+
+        function resetAllAbsent() { 
+            if(confirm("Reset all?")) {
+                db.ref('students').once('value', (snapshot) => {
+                    const updates = {};
+                    snapshot.forEach((child) => { updates[child.key + '/status'] = 'Absent'; });
+                    db.ref('students').update(updates);
+                });
+            }
+        }
+
+        function deleteStudent(id) { if(confirm("Delete Student and Attendance record?")) db.ref('students/' + id).remove(); }
+        function deleteFeeRecord(id) { if(confirm("Delete Fee details for this student?")) { db.ref('students/' + id + '/feeAmount').set(0); db.ref('students/' + id + '/feeStatus').set('Pending ❌'); } }
+        function deleteComplaint(id) { if(confirm("Delete this complaint permanently?")) db.ref('complaints/' + id).remove(); }
+        function deleteOutPass(id) { if(confirm("Delete this Out-pass record?")) db.ref('outpasses/' + id).remove(); }
+
+        db.ref('students').on('value', (s) => {
+            const data = s.val() || {};
+            studentDataGlobal = data;
+            const attList = document.getElementById('attList'), feeList = document.getElementById('feeList');
+            if(attList) attList.innerHTML = ""; 
+            if(feeList) feeList.innerHTML = "";
+            let opts = "<option>Select Student</option>", p = 0, t = 0, totalPending = 0;
+            const myName = localStorage.getItem('lockedStudent');
+            for(let id in data) {
+                t++; if(data[id].status === 'Present') p++;
+                let amt = parseInt(data[id].feeAmount || 0);
+                if(data[id].feeStatus === 'Pending ❌') { totalPending += amt; }
+                opts += `<option value="${data[id].name}">${data[id].name}</option>`;
+                
+                let attDel = isAdmin ? `<button onclick="deleteStudent('${id}')" class="del-btn-icon">🗑️</button>` : '';
+                if(attList) attList.innerHTML += `<tr><td>${data[id].name}<br><small>Room: ${data[id].room}</small></td><td><span class="status-pill ${data[id].status==='Absent'?'pill-absent':'pill-present'}">${data[id].status}</span> ${attDel}</td></tr>`;
+                
+                let feeDel = isAdmin ? `<button onclick="deleteFeeRecord('${id}')" class="del-btn-icon">🗑️</button>` : '';
+                if(feeList) feeList.innerHTML += `<tr><td>${data[id].name}<br><small>Amt: ₹${amt}</small></td><td><span class="status-pill ${data[id].feeStatus==='Paid ✅'?'pill-present':'pill-absent'}">${data[id].feeStatus || 'Pending'}</span> ${feeDel}</td></tr>`;
+                
+                if(!isAdmin && data[id].name === myName && data[id].feeStatus === 'Paid ✅') { triggerNotif("Fees Paid!"); }
+            }
+            ['qrStudentSelect', 'feeStudentSelect', 'outStudentSelect', 'compStudentSelect'].forEach(id => {
+                let el = document.getElementById(id); if(el) el.innerHTML = opts;
+            });
+            if(document.getElementById('totalCount')) document.getElementById('totalCount').innerText = t; 
+            if(document.getElementById('presentCount')) document.getElementById('presentCount').innerText = p; 
+            if(document.getElementById('absentCount')) document.getElementById('absentCount').innerText = t - p;
+            if(document.getElementById('totalPendingDisplay')) document.getElementById('totalPendingDisplay').innerText = "₹" + totalPending.toLocaleString();
+        });
+
+        function updateNotice() { db.ref('notice').set(document.getElementById('noticeInput').value).then(() => alert("Updated!")); }
+        db.ref('notice').on('value', s => {
+            if(document.getElementById('noticeMarquee')) document.getElementById('noticeMarquee').innerText = s.val() || "Welcome!";
+        });
+        
+        function submitComplaint() { 
+            const n = document.getElementById('compStudentSelect').value, i = document.getElementById('compIssue').value;
+            if(n !== "Select Student" && i) { db.ref('complaints').push({ name: n, issue: i, status: 'Pending' }); alert("Lodged!"); }
+        }
+        function resolveComp(id) { db.ref('complaints/' + id).update({ status: 'Resolved ✅' }); }
+
+        db.ref('complaints').on('value', s => {
+            const list = document.getElementById('complaintList'); if(!list) return;
+            list.innerHTML = "";
+            const data = s.val(); for(let id in data) {
+                let action = isAdmin ? `<button onclick="resolveComp('${id}')" style="width:auto; padding:5px; background:var(--success-green); border:none; color:white; margin-right:5px">✔</button><button onclick="deleteComplaint('${id}')" style="width:auto; padding:5px; background:var(--error-red); border:none; color:white">🗑️</button>` : '-';
+                list.innerHTML += `<tr><td>${data[id].name}<br><small>${data[id].issue}</small></td><td>${data[id].status}</td><td>${action}</td></tr>`;
+            }
+        });
+
+        function submitOutPass() {
+            const n = document.getElementById('outStudentSelect').value, r = document.getElementById('outReason').value, t = document.getElementById('outTime').value, d = document.getElementById('outDate').value;
+            if(n !== "Select Student" && r && t && d) { db.ref('outpasses').push({ name: n, reason: r, date: t + " | " + d, status: 'Pending' }); alert("Submitted!"); }
+        }
+        function approveOut(id) { db.ref('outpasses/' + id).update({ status: 'Approved ✅' }); }
+        function rejectOut(id) { db.ref('outpasses/' + id).update({ status: 'Rejected ❌' }); }
+
+        db.ref('outpasses').on('value', s => {
+            const list = document.getElementById('outPassList'); if(!list) return;
+            list.innerHTML = "";
+            const data = s.val(); for(let id in data) {
+                if(!isAdmin && data[id].name === localStorage.getItem('lockedStudent') && data[id].status !== 'Pending') { triggerNotif(`Out-Pass Updated`); }
+                let act = isAdmin ? (data[id].status === 'Pending' ? `<button onclick="approveOut('${id}')" style="background:var(--success-green); width:auto; padding:5px; border:none; color:white; margin-right:5px">✔</button><button onclick="rejectOut('${id}')" style="background:var(--error-red); width:auto; padding:5px; border:none; color:white; margin-right:5px">✖</button><button onclick="deleteOutPass('${id}')" style="background:none; color:red; border:none; width:auto; font-size:16px">🗑️</button>` : `<span>${data[id].status} <button onclick="deleteOutPass('${id}')" class="del-btn-icon">🗑️</button></span>`) : `<span>${data[id].status}</span>`;
+                list.innerHTML += `<tr><td>${data[id].name}<br><small>${data[id].date}</small></td><td>${data[id].reason}</td><td>${act}</td></tr>`;
+            }
+        });
+
+        function updateFee() {
+            const n = document.getElementById('feeStudentSelect').value, amt = document.getElementById('feeAmountInput').value, st = document.getElementById('feeStatusSelect').value;
+            if(n !== "Select Student" && amt !== "") {
+                db.ref('students').once('value', s => { s.forEach(c => { if(c.val().name === n) db.ref('students/' + c.key).update({ feeStatus: st, feeAmount: amt }); }); });
+                alert("Updated!");
+            }
+        }
+
+        function autoLockStudent(val) { if(val !== "Select Student") { localStorage.setItem('lockedStudent', val); checkLockState(); startDynamicQR(); } }
+        function checkLockState() {
+            const locked = localStorage.getItem('lockedStudent');
+            if(locked && !isAdmin) {
+                if(document.getElementById('qrStudentSelect')) document.getElementById('qrStudentSelect').style.display = 'none';
+                if(document.getElementById('qrLockStatus')) document.getElementById('qrLockStatus').innerText = "SECURED TO: " + locked;
+                generateQR(locked);
+            } else {
+                if(document.getElementById('qrStudentSelect')) document.getElementById('qrStudentSelect').style.display = 'block';
+                if(document.getElementById('qrLockStatus')) document.getElementById('qrLockStatus').innerText = "";
+                generateQR();
+            }
+        }
+        function generateQR(forcedVal) {
+            const v = forcedVal || document.getElementById('qrStudentSelect').value;
+            if(document.getElementById('qrcode')) {
+                document.getElementById('qrcode').innerHTML = "";
+                if(v && v !== "Select Student") { new QRCode(document.getElementById('qrcode'), { text: v + "|" + Date.now(), width: 160, height: 160 }); }
+            }
+        }
+        function resetLock() { localStorage.removeItem('lockedStudent'); clearInterval(qrInterval); checkLockState(); }
+        function filterTable(tableId, inputId) {
+            let input = document.getElementById(inputId).value.toLowerCase(), rows = document.getElementById(tableId).getElementsByTagName("tr");
+            for (let i = 0; i < rows.length; i++) { rows[i].style.display = rows[i].innerText.toLowerCase().includes(input) ? "" : "none"; }
+        }
+        
+        // Setup initial lock state view on load
+        checkLockState();
+    </script>
+</body>
+</html>
