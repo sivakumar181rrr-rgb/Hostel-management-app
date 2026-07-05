@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>FitPro AI Fitness</title>
+<link rel="stylesheet" href="style.css">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<header>
+<div class="container nav-container">
+<div class="logo">🔥 FitPro</div>
+<div class="menu-toggle" onclick="toggleMenu()">☰</div>
+
+<nav id="navbar">
+<a href="#home">Home</a>
+<a href="#ai">AI Plan</a>
+<a href="#weekly">Weekly</a>
+<a href="#monthly">Monthly</a>
+<a href="#calorie">Calories</a>
+<a href="#dashboard">Dashboard</a>
+</nav>
+</div>
+</header>
+
+<section id="home" class="hero">
+<h1>Transform Your Body Smartly 💪</h1>
+<p>AI Powered Workout • Smart Nutrition • Real Results</p>
+<button onclick="scrollToSection('ai')">Get Started</button>
+</section>
+
+<section id="ai" class="section">
+<div class="container">
+<h2>🤖 Generate Your Fitness Plan</h2>
+<input type="number" id="weight" placeholder="Weight (kg)">
+<input type="number" id="height" placeholder="Height (cm)">
+<button onclick="generatePlan()">Generate Plan</button>
+<div id="result"></div>
+</div>
+</section>
+
+<section id="weekly" class="section dark">
+<div class="container">
+<h2>📅 Weekly Structure</h2>
+<div class="grid">
+<div class="box">Mon - Strength</div>
+<div class="box">Tue - Cardio</div>
+<div class="box">Wed - Upper Body</div>
+<div class="box">Thu - Rest</div>
+<div class="box">Fri - Lower Body</div>
+<div class="box">Sat - HIIT</div>
+<div class="box">Sun - Recovery</div>
+</div>
+</div>
+</section>
+
+<section id="monthly" class="section">
+<div class="container">
+<h2>📆 3 Month Transformation</h2>
+<div class="grid">
+<div class="box"><h3>Month 1</h3><p>Build habit & foundation.</p></div>
+<div class="box"><h3>Month 2</h3><p>Increase intensity.</p></div>
+<div class="box"><h3>Month 3</h3><p>Visible transformation.</p></div>
+</div>
+</div>
+</section>
+
+<section id="calorie" class="section dark">
+<div class="container">
+<h2>🔥 Calorie & Protein Calculator</h2>
+<input type="number" id="calWeight" placeholder="Weight (kg)">
+<button onclick="calculateCalories()">Calculate</button>
+<div id="calResult"></div>
+</div>
+</section>
+
+<!-- DASHBOARD -->
+<section id="dashboard" class="section">
+<div class="container">
+<h2>📊 Fitness Dashboard</h2>
+
+<div class="dashboard-grid">
+
+<div class="dash-card">
+<h3>⏱ Quick Timer</h3>
+<h2 id="miniTimer">00:30</h2>
+<button onclick="startMiniTimer()">Start</button>
+<button onclick="resetMiniTimer()">Reset</button>
+</div>
+
+<div class="dash-card">
+<h3>🚶 Walk Steps</h3>
+<input type="number" id="stepsInput" placeholder="Enter Steps">
+<button onclick="calculateSteps()">Calculate</button>
+<div id="stepsResult"></div>
+</div>
+
+<div class="dash-card">
+<h3>📈 Weekly Progress</h3>
+<div class="progress-bar">
+<div id="progressFill"></div>
+</div>
+<button onclick="increaseProgress()">Add Workout</button>
+</div>
+
+</div>
+</div>
+</section>
+
+<!-- HEALTHY FOOD GUIDE -->
+<section id="health" class="section dark">
+<div class="container">
+
+<h2>🥗 Healthy Food Guide</h2>
+
+<div class="food-grid">
+
+<div class="food-card">
+<h3>🍳 Breakfast (7–9 AM)</h3>
+<p><b>Eat:</b> Oats, Eggs, Banana, Peanut Butter, Milk</p>
+<p><b>Why:</b> Boost metabolism & energy for the day.</p>
+<p><b>How:</b> Combine carbs + protein for balanced meal.</p>
+</div>
+
+<div class="food-card">
+<h3>🍛 Lunch (12–2 PM)</h3>
+<p><b>Eat:</b> Brown Rice, Grilled Chicken, Vegetables, Dal</p>
+<p><b>Why:</b> Provides sustained energy.</p>
+<p><b>How:</b> 50% vegetables, 30% protein, 20% carbs.</p>
+</div>
+
+<div class="food-card">
+<h3>🥤 Pre-Workout</h3>
+<p><b>Eat:</b> Banana, Black Coffee, Peanut Butter Toast</p>
+<p><b>Why:</b> Quick energy & focus.</p>
+<p><b>How:</b> Eat 30–45 minutes before workout.</p>
+</div>
+
+<div class="food-card">
+<h3>🥩 Post-Workout</h3>
+<p><b>Eat:</b> Protein Shake, Eggs, Chicken, Paneer</p>
+<p><b>Why:</b> Muscle recovery & growth.</p>
+<p><b>How:</b> Consume within 30 minutes after workout.</p>
+</div>
+
+<div class="food-card">
+<h3>🥗 Dinner (7–9 PM)</h3>
+<p><b>Eat:</b> Salad, Fish, Light Protein Meals</p>
+<p><b>Why:</b> Easy digestion & fat control.</p>
+<p><b>How:</b> Avoid heavy carbs at night.</p>
+</div>
+
+<div class="food-card">
+<h3>💧 Hydration Guide</h3>
+<p><b>Drink:</b> 3–4 Liters of water daily</p>
+<p><b>Add:</b> Lemon water, Coconut water</p>
+<p><b>Avoid:</b> Sugary drinks & soda</p>
+</div>
+
+</div>
+
+</div>
+</section>
+
+<!-- ADVANCED NUTRITION SECTION -->
+<section id="nutrition" class="section">
+<div class="container">
+
+<h2>🔥 Smart Nutrition Planner</h2>
+
+<!-- Veg / Non-Veg Toggle -->
+<div class="toggle-box">
+<button onclick="setDietType('veg')">🥦 Vegetarian</button>
+<button onclick="setDietType('nonveg')">🍗 Non-Vegetarian</button>
+</div>
+
+<!-- BMI Based Food Plan -->
+<div class="plan-box">
+<h3>📊 Generate Diet Based on BMI</h3>
+<input type="number" id="dietWeight" placeholder="Weight (kg)">
+<input type="number" id="dietHeight" placeholder="Height (cm)">
+<button onclick="generateDietPlan()">Generate Diet Plan</button>
+<div id="dietResult"></div>
+</div>
+
+<!-- Fat Loss / Muscle Gain Charts -->
+<div class="nutrition-grid">
+
+<div class="nutrition-card">
+<h3>📉 Fat Loss Macro Split</h3>
+<div class="bar protein"></div>
+<div class="bar carbs"></div>
+<div class="bar fats"></div>
+<p>Protein 40% | Carbs 30% | Fats 30%</p>
+</div>
+
+<div class="nutrition-card">
+<h3>💪 Muscle Gain Macro Split</h3>
+<div class="bar protein2"></div>
+<div class="bar carbs2"></div>
+<div class="bar fats2"></div>
+<p>Protein 35% | Carbs 45% | Fats 20%</p>
+</div>
+
+</div>
+
+</div>
+</section>
+
+<!-- EXTRA FITNESS CONTENT -->
+<section class="section dark">
+<div class="container">
+
+<h2>🧠 Mental & Lifestyle Guide</h2>
+
+<div class="grid">
+
+<div class="box">
+<h3>💤 Sleep Optimization</h3>
+<p>Sleep 7–8 hours daily.</p>
+<p>Avoid mobile 1 hour before bed.</p>
+<p>Keep room dark & cool.</p>
+</div>
+
+<div class="box">
+<h3>🧠 Mental Strength</h3>
+<p>Practice meditation 10 mins daily.</p>
+<p>Reduce stress levels.</p>
+<p>Stay consistent with habits.</p>
+</div>
+
+<div class="box">
+<h3>💧 Water Intake</h3>
+<input type="number" id="waterInput" placeholder="Glasses of Water">
+<button onclick="trackWater()">Track</button>
+<div id="waterResult"></div>
+</div>
+
+</div>
+
+</div>
+</section>
+
+
+
+<!-- BMI CATEGORY TABLE -->
+<section class="section">
+<div class="container">
+
+<h2>📊 BMI Categories</h2>
+
+<table class="bmi-table">
+<tr><th>BMI Range</th><th>Category</th></tr>
+<tr><td>Below 18.5</td><td>Underweight</td></tr>
+<tr><td>18.5 – 24.9</td><td>Normal</td></tr>
+<tr><td>25 – 29.9</td><td>Overweight</td></tr>
+<tr><td>30+</td><td>Obese</td></tr>
+</table>
+
+</div>
+</section>
+
+
+
+<!-- 30 DAY CHALLENGE -->
+<section class="section dark">
+<div class="container">
+
+<h2>🏆 30-Day Fitness Challenge</h2>
+
+<div class="grid">
+<div class="box">Week 1 – Build basic strength</div>
+<div class="box">Week 2 – Increase intensity</div>
+<div class="box">Week 3 – Add HIIT sessions</div>
+<div class="box">Week 4 – Full transformation mode</div>
+</div>
+
+</div>
+</section>
+
+
+
+<!-- FAT LOSS VS MUSCLE GAIN -->
+<section class="section">
+<div class="container">
+
+<h2>🔥 Fat Loss vs 💪 Muscle Gain</h2>
+
+<div class="grid">
+
+<div class="box">
+<h3>🔥 Fat Loss</h3>
+<p>Calorie deficit</p>
+<p>Cardio 4-5 days</p>
+<p>High protein diet</p>
+</div>
+
+<div class="box">
+<h3>💪 Muscle Gain</h3>
+<p>Calorie surplus</p>
+<p>Strength training focus</p>
+<p>High protein + carbs</p>
+</div>
+
+</div>
+
+</div>
+</section>
+
+<footer>
+<p>© 2026 FitPro AI Coach 💪</p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
